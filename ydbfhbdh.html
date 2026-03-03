@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Simple Chat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+    margin: 0;
+    background-color: #333;
+    font-family: Arial, sans-serif;
+    color: white;
+}
+#chat-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    max-width: 600px;
+    margin: auto;
+}
+#messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    background-color: #444;
+}
+.message {
+    margin-bottom: 5px;
+}
+#input-container {
+    display: flex;
+}
+#input-container input {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    outline: none;
+    font-size: 16px;
+}
+#input-container button {
+    padding: 10px;
+    border: none;
+    background-color: #5865F2;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+#input-container button:hover {
+    background-color: #4752C4;
+}
+</style>
+</head>
+<body>
+
+<div id="chat-container">
+    <div id="messages"></div>
+    <div id="input-container">
+        <input type="text" id="username" placeholder="Name" style="width: 100px; margin-right: 5px;">
+        <input type="text" id="message" placeholder="Message">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+<script>
+// Firebase config (your project)
+const firebaseConfig = {
+  apiKey: "AIzaSyCz_au-hmhDMQoXbQOdFUMX8EWTkIPG6ik",
+  authDomain: "efefwwf-7bee0.firebaseapp.com",
+  databaseURL: "https://efefwwf-7bee0-default-rtdb.firebaseio.com",
+  projectId: "efefwwf-7bee0",
+  storageBucket: "efefwwf-7bee0.appspot.com",
+  messagingSenderId: "609133695599",
+  appId: "1:609133695599:web:6a4fdfa251d2f47463339a"
+};
+
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// Ask for room code
+const roomCode = prompt("Enter chat code (any word)"); 
+
+const messagesDiv = document.getElementById('messages');
+
+// Send message
+function sendMessage() {
+    const name = document.getElementById('username').value || "Anon";
+    const msg = document.getElementById('message').value;
+    if (!msg) return;
+
+    db.ref('rooms/' + roomCode).push({
+        name: name,
+        message: msg,
+        timestamp: Date.now()
+    });
+
+    document.getElementById('message').value = "";
+}
+
+// Listen for new messages
+db.ref('rooms/' + roomCode).on('child_added', snapshot => {
+    const data = snapshot.val();
+    const div = document.createElement('div');
+    div.classList.add('message');
+    div.textContent = `${data.name}: ${data.message}`;
+    messagesDiv.appendChild(div);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+});
+</script>
+
+</body>
+</html>
